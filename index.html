@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06232e">
+<meta name="robots" content="noindex, nofollow">
+<title>Enciclopedia de los sabores</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  /* Paleta Kit de Marca Catas Colaborativas (igual que Tasting Beer) */
+  :root {
+    --azul: #06232e; --panel: #0b3340; --panel2: #10404f; --borde: #1d5566;
+    --beige: #d1c9a1; --suave: #a9a382; --amarillo: #f7c32f; --rosa: #e32c6c; --turquesa: #1eab9b;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; background: var(--azul); color: var(--beige);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { overflow-wrap: anywhere; overflow-x: hidden; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--azul);
+    padding: 10px 16px; border-bottom: 3px solid var(--rosa); }
+  .barra { display: flex; gap: 10px; align-items: center; max-width: 760px; margin: 0 auto; }
+  .marca { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--amarillo);
+    white-space: nowrap; text-decoration: none; }
+  .marca img { width: 40px; height: 40px; border-radius: 8px; }
+  @media (max-width: 480px) { .marca span { display: none; } }
+  input[type=search] { flex: 1; font-size: 17px; padding: 10px 12px; border-radius: 10px;
+    border: 2px solid var(--borde); background: var(--panel); color: var(--beige); }
+  input[type=search]::placeholder { color: var(--suave); }
+  input[type=search]:focus { outline: none; border-color: var(--amarillo); }
+  main { max-width: 760px; margin: 0 auto; padding: 12px 16px 60px; }
+  button, .boton { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--borde);
+    background: var(--panel); color: var(--beige); padding: 8px 14px; text-decoration: none; display: inline-block; }
+  button.icono { padding: 8px 10px; background: transparent; border: none; font-size: 20px; }
+  button.principal, label.boton { background: var(--rosa); color: #fff; font-weight: 700; border: none; padding: 12px 20px; }
+  .lista { list-style: none; margin: 0; padding: 0; }
+  .lista li { border-bottom: 1px solid var(--borde); }
+  .lista button { width: 100%; text-align: left; background: none; border: none; border-radius: 0;
+    padding: 12px 4px; display: flex; justify-content: space-between; gap: 12px; color: var(--beige); }
+  .lista button:hover { color: var(--amarillo); }
+  .lista .cod { color: var(--rosa); font-size: 13px; white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .chips button { padding: 7px 12px; }
+  h1 { font-size: 28px; margin: 10px 0 2px; line-height: 1.2; color: var(--amarillo); }
+  h3 { color: var(--amarillo); font-size: 17px; margin: 18px 0 6px; }
+  .sub { color: var(--suave); font-size: 14px; margin: 0 0 12px; }
+  .caja { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 12px 14px; margin: 12px 0; }
+  .caja .tit { font-weight: 800; color: var(--amarillo); margin-bottom: 6px; }
+  .resumen { border: 2px solid var(--rosa); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { padding: 6px 4px; vertical-align: top; border-top: 1px solid var(--borde); }
+  td.lab { color: var(--amarillo); font-weight: 700; width: 1%; white-space: nowrap; padding-right: 10px; }
+  @media (max-width: 480px) { td.lab { white-space: normal; width: 34%; } }
+  .ficha { display: inline-block; padding: 1px 10px; margin: 2px 4px 2px 0; border-radius: 999px;
+    background: var(--panel2); font-size: 14px; }
+  .ficha.bas { background: var(--rosa); color: #fff; font-weight: 700; }
+  .ficha.comp { background: var(--azul); border: 1px solid var(--turquesa); color: var(--turquesa); font-family: monospace; }
+  blockquote { margin: 8px 0; padding-left: 10px; border-left: 3px solid var(--borde); color: var(--beige); font-size: 15px; }
+  .ley { color: var(--suave); font-size: 13px; margin-top: 8px; }
+  a.par { color: var(--beige); text-decoration: none; border-bottom: 1px dotted var(--suave); }
+  a.par.con { color: var(--amarillo); font-weight: 700; border-bottom-color: var(--amarillo); }
+  details.grupo { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; margin: 12px 0; overflow: hidden; }
+  details.grupo > summary { list-style: none; cursor: pointer; padding: 13px 16px; font-size: 18px; font-weight: 800;
+    color: var(--azul); background: var(--amarillo); display: flex; justify-content: space-between; align-items: center; }
+  details.grupo.alt > summary { background: var(--turquesa); color: var(--azul); }
+  details.grupo.inicio > summary { background: var(--panel2); color: var(--amarillo); font-size: 17px; }
+  details.grupo > summary::-webkit-details-marker { display: none; }
+  details.grupo > summary::after { content: "▾"; font-size: 22px; transition: transform .2s; }
+  details.grupo[open] > summary::after { transform: rotate(180deg); }
+  details.grupo > .cuerpo { padding: 6px 14px 14px; }
+  .card { border-top: 1px solid var(--borde); padding: 10px 0; }
+  .card:first-child { border-top: none; }
+  .card .pt { font-weight: 800; font-size: 17px; color: var(--amarillo); }
+  .meta { color: var(--suave); font-size: 13px; }
+  .mot { margin: 6px 0 4px; padding-left: 10px; border-left: 3px solid var(--rosa); }
+  .mot.na { color: var(--suave); font-style: italic; border-left-color: var(--borde); }
+  details.txt summary { cursor: pointer; color: var(--turquesa); font-size: 14px; }
+  details.txt div { font-size: 15px; margin-top: 4px; }
+  .alerta { color: var(--amarillo); font-size: 13px; opacity: .85; }
+  .aviso { background: var(--azul); border: 1px solid var(--rosa); border-radius: 10px; padding: 8px 12px; margin: 10px 0; font-size: 15px; }
+  .interruptor { display: flex; gap: 10px; align-items: center; margin: 10px 0; font-size: 15px; }
+  .interruptor input { width: 22px; height: 22px; accent-color: var(--rosa); }
+  .alt-item { border-top: 1px solid var(--borde); padding: 8px 0; }
+  .alt-item:first-child { border-top: none; }
+  .alt-item b { color: var(--amarillo); }
+  .alt-item a { color: var(--turquesa); }
+  .centro { text-align: center; padding: 30px 10px; }
+  .centro img { width: 150px; height: 150px; border-radius: 20px; }
+  .oculto { display: none !important; }
+  .volver { margin-top: 6px; }
+  html.movil .marca span { display: none; }
+  html.movil .lista button { padding: 13px 4px; font-size: 17px; }
+</style>
+<script>
+// En el celular (táctil, sin mouse) se dibuja con ancho de teléfono aunque Chrome esté en «Sitio de escritorio».
+(function () {
+  var ANCHO_MOVIL = 393;
+  function ajustar() {
+    var html = document.documentElement;
+    var movil = window.matchMedia && matchMedia("(pointer: coarse) and (hover: none)").matches;
+    html.style.zoom = "";
+    html.classList.toggle("movil", !!movil);
+    if (movil && window.innerWidth > ANCHO_MOVIL) html.style.zoom = window.innerWidth / ANCHO_MOVIL;
+  }
+  ajustar();
+  window.addEventListener("resize", ajustar);
+  window.addEventListener("orientationchange", function () { setTimeout(ajustar, 300); });
+})();
+</script>
+</head>
+<body>
+<header>
+  <div class="barra">
+    <a class="marca" href="#" id="inicio"><img src="icon-192.png" alt=""><span>Enciclopedia de los sabores</span></a>
+    <input id="buscar" type="search" enterkeyhint="search" placeholder="Ingrediente (tomate, queso azul…)" autocomplete="off" disabled>
+    <button class="icono" id="ajustes" title="Datos">⚙️</button>
+  </div>
+</header>
+<main id="vista"></main>
+
+<script>
+"use strict";
+/* ---------- Guardado local (IndexedDB: no choca con Tasting Beer) ---------- */
+const BD = "enciclopedia-sabores", ALMACEN = "datos", CLAVE_BUSQ = "enciclopedia-busquedas";
+function bd() {
+  return new Promise((ok, mal) => {
+    const r = indexedDB.open(BD, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(ALMACEN);
+    r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error);
+  });
+}
+async function bdLeer() {
+  const db = await bd();
+  return new Promise((ok, mal) => { const q = db.transaction(ALMACEN).objectStore(ALMACEN).get("libro"); q.onsuccess = () => ok(q.result); q.onerror = () => mal(q.error); });
+}
+async function bdGuardar(v) {
+  const db = await bd();
+  return new Promise((ok, mal) => { const t = db.transaction(ALMACEN, "readwrite"); t.objectStore(ALMACEN).put(v, "libro"); t.oncomplete = ok; t.onerror = () => mal(t.error); });
+}
+async function bdBorrar() {
+  const db = await bd();
+  return new Promise((ok) => { const t = db.transaction(ALMACEN, "readwrite"); t.objectStore(ALMACEN).delete("libro"); t.oncomplete = ok; });
+}
+
+/* ---------- Texto (igual que core/texto.py) ---------- */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sinTildes = (s) => String(s || "").normalize("NFD").replace(/\p{Mn}/gu, "");
+const normalizar = (s) => sinTildes(String(s || "").toLowerCase()).replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim();
+function singular(w) {
+  if (w.length > 4 && w.endsWith("ces")) return w.slice(0, -3) + "z";
+  if (w.length > 4 && w.endsWith("es") && "lnrdjy".includes(w[w.length - 3])) return w.slice(0, -2);
+  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+  return w;
+}
+const clave = (s) => normalizar(s).split(" ").filter(Boolean).map(singular).join(" ");
+const RE_FRASES = /(?<=[.!?»])\s+(?=[¿¡«"(]?[A-ZÁÉÍÓÚÑ0-9])/;
+const frases = (t) => String(t || "").split(RE_FRASES).map((f) => f.trim()).filter(Boolean);
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Parecido entre palabras (mismo cálculo que difflib.SequenceMatcher.ratio de Python)
+function parecido(a, b) {
+  function bloques(a0, a1, b0, b1) {
+    let mejor = 0, ia = a0, ib = b0, previo = new Map();
+    for (let i = a0; i < a1; i++) {
+      const nuevo = new Map();
+      for (let j = b0; j < b1; j++) if (a[i] === b[j]) {
+        const k = (previo.get(j - 1) || 0) + 1; nuevo.set(j, k);
+        if (k > mejor) { mejor = k; ia = i - k + 1; ib = j - k + 1; }
+      }
+      previo = nuevo;
+    }
+    if (!mejor) return 0;
+    return mejor + bloques(a0, ia, b0, ib) + bloques(ia + mejor, a1, ib + mejor, b1);
+  }
+  const t = a.length + b.length;
+  return t ? (2 * bloques(0, a.length, 0, b.length)) / t : 1;
+}
+
+/* ---------- Datos ---------- */
+let D = null, CLAVES = {}, GRUPO_DE = {}, ORDEN = [];
+const vista = document.getElementById("vista");
+const buscar = document.getElementById("buscar");
+
+function preparar(datos) {
+  D = datos; CLAVES = {}; GRUPO_DE = {};
+  ORDEN = Object.keys(D.grupos);
+  for (const [g, lista] of Object.entries(D.grupos)) for (const i of lista) GRUPO_DE[i] = g;
+  for (const i of Object.keys(D.ingredientes)) CLAVES[clave(i)] = i;
+}
+const texto = (m) => (m.t >= 0 ? D.textos[m.t] : "");
+const motivo = (m) => (m.m === -1 ? "" : m.m === "=" ? texto(m) : D.textos[m.m]);
+const paginas = (m) => (m.pg == null ? "página no localizada" : (!m.pf || m.pf === m.pg) ? `p. ${m.pg}` : `pp. ${m.pg}–${m.pf}`);
+
+/* ---------- Búsqueda (igual que core/buscador.py) ---------- */
+function resolver(consulta) {
+  const k = clave(consulta);
+  if (!k) return [null, false, []];
+  if (CLAVES[k]) return [CLAVES[k], false, []];
+  const pal = k.split(" ");
+  const contienen = Object.entries(CLAVES).filter(([c]) => pal.every((p) => c.split(" ").includes(p))).map(([, i]) => i);
+  if (contienen.length === 1) return [contienen[0], true, []];
+  if (contienen.length) return [null, false, contienen.sort((a, b) => a.localeCompare(b, "es"))];
+  const parecidos = Object.keys(CLAVES).map((c) => [parecido(k, c), c]).filter(([r]) => r >= 0.6)
+    .sort((x, y) => y[0] - x[0]).slice(0, 6).map(([, c]) => c);
+  const prefijo = k.length >= 3 ? Object.keys(CLAVES).filter((c) => c.startsWith(k) || c.split(" ").some((w) => w.startsWith(k))) : [];
+  const sug = [];
+  for (const c of [...parecidos, ...prefijo]) if (!sug.includes(CLAVES[c])) sug.push(CLAVES[c]);
+  return [null, false, sug.slice(0, 8)];
+}
+
+function apariciones(consulta, limite = 40) {
+  const n = normalizar(consulta);
+  if (n.length < 3) return [];
+  const vars = [n, clave(consulta)], res = [], vistos = new Set();
+  for (const [ing, d] of Object.entries(D.ingredientes)) for (const m of d.mar) {
+    if (vistos.has(m.par) || m.t < 0) continue;
+    const t = ` ${normalizar(texto(m))} `;
+    if (vars.some((v) => t.includes(` ${v}`))) {
+      vistos.add(m.par); res.push({ par: m.par, paginas: paginas(m) });
+      if (res.length >= limite) return res;
+    }
+  }
+  return res;
+}
+
+const RE_ALCANCE = /cap[ií]tulo|secci[oó]n|\babarca|\bincluye/i;
+const RE_OTRO = /\bhinojos?\s+ma\S{0,3}no\b/g;   // el hinojo marino es otra planta
+function patronTermino(consulta) {
+  const alts = [...new Set([normalizar(consulta), clave(consulta)])].filter(Boolean);
+  if (!alts.length || Math.max(...alts.map((a) => a.length)) < 3) return null;
+  return new RegExp("\\b(?:" + alts.sort((a, b) => b.length - a.length).map(reEsc).join("|") + ")(?:s|es)?\\b");
+}
+const menciona = (pat, f) => pat.test(normalizar(f).replace(RE_OTRO, " "));
+
+function productoMencionado(consulta) {
+  const pat = patronTermino(consulta);
+  if (!pat) return null;
+  const alcance = [], descripcion = [];
+  for (const [ing, d] of Object.entries(D.ingredientes)) for (const f of frases(d.intro))
+    if (menciona(pat, f)) (RE_ALCANCE.test(f) ? alcance : descripcion).push({ ing, pagina: d.pagina, frase: f });
+  const contenedores = new Set(alcance.map((a) => a.ing));
+  const grupos = Object.fromEntries(ORDEN.map((g) => [g, []])), vistos = new Set();
+  for (const [ing, d] of Object.entries(D.ingredientes)) for (const m of d.mar) {
+    if (m.o !== "propio" || m.t < 0 || vistos.has(m.par)) continue;
+    const fr = frases(texto(m)).filter((f) => menciona(pat, f));
+    if (!fr.length) continue;
+    vistos.add(m.par);
+    let con = [ing, m.p].filter((x) => !contenedores.has(x));
+    if (!con.length) con = [ing, m.p];
+    grupos[GRUPO_DE[con[0]]].push({ con, m, fragmento: fr.join(" […] ") });
+  }
+  for (const g of ORDEN) if (!grupos[g].length) delete grupos[g];
+  const total = Object.values(grupos).reduce((s, v) => s + v.length, 0);
+  if (!total && !alcance.length && !descripcion.length) return null;
+  return { alcance, descripcion, grupos, total };
+}
+
+function buscarTodo(consulta) {
+  const res = { estado: "vacio", sugerencias: [], apariciones: [] };
+  if (!clave(consulta)) return res;
+  const [ing, interpretado, sug] = resolver(consulta);
+  if (!ing) {
+    res.sugerencias = sug; res.apariciones = apariciones(consulta);
+    const k = clave(consulta);
+    const ambigua = sug.some((s) => k.split(" ").every((p) => clave(s).split(" ").includes(p)));
+    const errata = sug.some((s) => parecido(k, clave(s)) >= 0.8);
+    if (!ambigua && !errata) {
+      const men = productoMencionado(consulta);
+      if (men) return Object.assign(res, men, { estado: "mencionado", producto: consulta.trim() });
+    }
+    res.estado = sug.length || res.apariciones.length ? "sugerencias" : "sin_resultados";
+    return res;
+  }
+  return { estado: "encontrado", ingrediente: ing, interpretado };
+}
+
+/* ---------- Alternativas de expertos y búsquedas anotadas ---------- */
+const WEBS = ["seriouseats.com", "cooking.nytimes.com", "bonappetit.com", "foodandwine.com", "epicurious.com",
+  "bbcgoodfood.com", "foodpairing.com", "elpais.com/gastronomia", "directoalpaladar.com", "gastroactitud.com"];
+const enlaceGoogle = (n) => "https://www.google.com/search?q=" +
+  encodeURIComponent(`"${n}" (maridaje OR combina OR pairing) (${WEBS.map((w) => "site:" + w).join(" OR ")})`);
+function anotar(nombre) {
+  const k = clave(nombre); if (!k) return;
+  try {
+    const b = JSON.parse(localStorage.getItem(CLAVE_BUSQ) || "{}"), hoy = new Date().toISOString().slice(0, 10);
+    if (b[k]) { b[k].veces++; b[k].ultima = hoy; } else b[k] = { nombre: nombre.trim(), primera: hoy, ultima: hoy, veces: 1 };
+    localStorage.setItem(CLAVE_BUSQ, JSON.stringify(b));
+  } catch {}
+}
+function pendientes() {
+  try { return Object.entries(JSON.parse(localStorage.getItem(CLAVE_BUSQ) || "{}")).filter(([k]) => !D.alternativas[k]).map(([, v]) => v.nombre); }
+  catch { return []; }
+}
+function bloqueAlternativas(nombre) {
+  anotar(nombre);
+  const a = D.alternativas[clave(nombre)];
+  const cuerpo = a
+    ? a.items.map((x) => `<div class="alt-item"><b>${esc(x.maridaje)}</b><div>${esc(x.explicacion)}</div>
+        <div class="meta">Fuente: <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.web)}</a></div></div>`).join("")
+      + `<p class="ley">* Estas combinaciones <b>no son del libro</b>: las recomiendan las webs indicadas. Buscadas por Claude el ${esc(a.fecha)}.</p>`
+    : `<p><b>Pendiente.</b> Aún no hay alternativas guardadas para este producto. Pídele a Claude «revisa la lista».</p>`;
+  return `<details class="grupo alt"${a ? "" : ""}><summary>Alternativas de expertos (fuera del libro)</summary><div class="cuerpo">${cuerpo}
+    <p><a class="boton" href="${esc(enlaceGoogle(nombre))}" target="_blank" rel="noopener">Buscar ahora en webs de expertos (Google)</a></p></div></details>`;
+}
+
+/* ---------- Pantallas ---------- */
+function pantallaCarga(mensaje = "") {
+  buscar.disabled = true;
+  vista.innerHTML = `
+    <div class="centro">
+      <img src="icon-512.png" alt="">
+      <h1>Enciclopedia de los sabores</h1>
+      <p>Para empezar, carga tu archivo <b>enciclopedia-sabores-datos.json</b>.<br>
+      Solo se hace una vez en cada equipo: queda guardado aquí y funciona sin internet.</p>
+      <label class="boton">Elegir archivo<input id="archivo" type="file" accept=".json,application/json" class="oculto"></label>
+      ${mensaje ? `<div class="aviso">${esc(mensaje)}</div>` : ""}
+    </div>`;
+  document.getElementById("archivo").addEventListener("change", leerArchivo);
+}
+
+function leerArchivo(ev) {
+  const f = ev.target.files[0];
+  if (!f) return;
+  vista.innerHTML = `<p class="centro">Cargando…</p>`;
+  const r = new FileReader();
+  r.onload = async () => {
+    try {
+      const datos = JSON.parse(r.result);
+      if (datos.app !== "enciclopedia-sabores" || !datos.ingredientes) throw new Error("archivo");
+      await bdGuardar(datos);
+      preparar(datos); arrancar();
+    } catch (e) {
+      pantallaCarga(e.message === "archivo" ? "Ese archivo no es el de la Enciclopedia. Prueba con enciclopedia-sabores-datos.json."
+        : "No se pudo guardar el archivo en este equipo. Inténtalo de nuevo.");
+    }
+  };
+  r.readAsText(f, "utf-8");
+}
+
+function arrancar() { buscar.disabled = false; ruta(); }
+
+function irA(h) { location.hash = h; }
+
+function ruta() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("i/")) return pIngrediente(h.slice(2));
+  if (h.startsWith("q/")) return pConsulta(h.slice(2));
+  pInicio(buscar.value);
+}
+
+function enlazar() {
+  vista.querySelectorAll("[data-ing]").forEach((b) => b.addEventListener("click", () => irA("i/" + encodeURIComponent(b.dataset.ing))));
+  vista.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => irA("q/" + encodeURIComponent(b.dataset.q))));
+  const v = document.getElementById("volver");
+  if (v) v.addEventListener("click", () => (history.length > 1 ? history.back() : irA("")));
+}
+const boton = (i) => `<button data-ing="${esc(i)}">${esc(i)}</button>`;
+
+function pInicio(q) {
+  const k = clave(q);
+  if (!k) {
+    vista.innerHTML = `<p class="sub">${Object.keys(D.ingredientes).length} ingredientes del libro. Escribe arriba o elige uno:</p>
+      ${Object.entries(D.grupos).map(([g, l]) => `<details class="grupo inicio"><summary>${esc(g)} (${l.length})</summary>
+        <div class="cuerpo"><div class="chips">${l.map(boton).join("")}</div></div></details>`).join("")}
+      <p class="ley">Las categorías (tipo de producto) son una clasificación propia, no del libro.</p>`;
+    return enlazar();
+  }
+  const pal = k.split(" ");
+  const lista = Object.entries(CLAVES).filter(([c]) => pal.every((p) => c.split(" ").some((w) => w.startsWith(p)))).map(([, i]) => i)
+    .sort((a, b) => a.localeCompare(b, "es"));
+  vista.innerHTML = `
+    ${lista.length ? `<ul class="lista">${lista.map((i) => `<li><button data-ing="${esc(i)}"><span>${esc(i)}</span><span class="cod">${esc(GRUPO_DE[i])}</span></button></li>`).join("")}</ul>` : ""}
+    <p style="margin-top:14px"><button class="principal" data-q="${esc(q.trim())}">Ver qué dice el libro de «${esc(q.trim())}»</button></p>
+    <p class="ley">Sirve también para productos sin capítulo propio (p. ej. hinojo, laurel).</p>`;
+  enlazar();
+}
+
+function pConsulta(q) {
+  buscar.value = q;
+  const res = buscarTodo(q);
+  if (res.estado === "encontrado") return pIngrediente(res.ingrediente, res.interpretado ? q : "");
+  if (res.estado === "mencionado") return pMencionado(res);
+  vista.innerHTML = `<button class="volver" id="volver">← Volver</button>
+    <div class="aviso">«${esc(q)}» no es una entrada del libro.</div>
+    ${res.sugerencias.length ? `<h3>¿Quizás buscabas…?</h3><div class="chips">${res.sugerencias.map(boton).join("")}</div>` : ""}
+    ${res.apariciones.length ? `<h3>El término aparece en el texto de estos pares del libro (${res.apariciones.length}):</h3>
+      <ul>${res.apariciones.map((a) => `<li>${esc(a.par)} — ${esc(a.paginas)}</li>`).join("")}</ul>` : ""}
+    ${res.estado === "sin_resultados" ? `<p class="ley">No hay entradas parecidas ni menciones en el libro.</p>` : ""}
+    ${bloqueAlternativas(q.trim())}`;
+  enlazar(); window.scrollTo(0, 0);
+}
+
+function pMencionado(res) {
+  const prod = res.producto;
+  const citas = [...res.alcance, ...res.descripcion].map((a) =>
+    `<blockquote>${esc(a.frase)} <span class="meta">— introducción de ${esc(a.ing)}, p. ${esc(a.pagina)}</span></blockquote>`).join("");
+  const filas = Object.entries(res.grupos).map(([g, l]) =>
+    `<tr><td class="lab">${esc(g)} (${l.length})</td><td>${l.map((x) => esc(x.con.join(" + "))).join(" · ")}</td></tr>`).join("");
+  vista.innerHTML = `<button class="volver" id="volver">← Volver</button>
+    <h1>${esc(prod[0].toUpperCase() + prod.slice(1))}</h1>
+    <p class="sub">Sin capítulo propio en el libro · aparece en ${res.total} textos de maridajes</p>
+    ${citas ? `<div class="caja"><div class="tit">Qué dice el libro sobre «${esc(prod)}»</div>${citas}</div>` : ""}
+    ${filas ? `<div class="caja resumen"><div class="tit">Resumen</div><table>${filas}</table>
+      <p class="ley">* Cada combinación sale de un texto del libro que menciona «${esc(prod)}». Abajo están las frases exactas y las páginas.</p></div>` : ""}
+    ${bloqueAlternativas(prod)}
+    ${Object.entries(res.grupos).map(([g, l]) => `<details class="grupo"><summary>${esc(g)} (${l.length})</summary><div class="cuerpo">
+      ${l.map((x) => `<div class="card"><div class="pt">Con ${esc(x.con.join(" y "))}</div>
+        <div class="meta">Texto del par «${esc(x.m.par)}» · ${esc(paginas(x.m))}</div>
+        <div class="mot">${esc(x.fragmento)}</div>
+        <details class="txt"><summary>Texto completo del libro (${esc(paginas(x.m))})</summary><div>${esc(texto(x.m))}</div></details>
+        ${x.m.al.map((a) => `<div class="alerta">⚠ ${esc(a)}</div>`).join("")}</div>`).join("")}
+      </div></details>`).join("")}`;
+  enlazar(); window.scrollTo(0, 0);
+}
+
+let soloMotivo = false;
+function pIngrediente(ing, interpretadoDe = "") {
+  const d = D.ingredientes[ing];
+  if (!d) return pInicio("");
+  const grupos = {};
+  for (const g of ORDEN) grupos[g] = [];
+  d.mar.forEach((m, n) => grupos[m.g].push(Object.assign({ n }, m)));
+  for (const g of ORDEN) if (!grupos[g].length) delete grupos[g];
+  const conMotivo = d.mar.filter((m) => m.m !== -1).length;
+  const ds = d.desc;
+  const fichas = (l, c = "") => l.map((e) => `<span class="ficha ${c}">${esc(e)}</span>`).join("");
+  let filasD = "";
+  if (ds.basicos.length) filasD += `<tr><td class="lab">Sabores básicos</td><td>${fichas(ds.basicos, "bas")}</td></tr>`;
+  if (ds.aromas.length) filasD += `<tr><td class="lab">Aromas y carácter</td><td>${fichas(ds.aromas)}</td></tr>`;
+  if (ds.notas_de.length) filasD += `<tr><td class="lab">Notas de</td><td>${fichas(ds.notas_de)}</td></tr>`;
+  if (ds.compuestos.length) filasD += `<tr><td class="lab">Compuestos</td><td>${fichas(ds.compuestos, "comp")}</td></tr>`;
+  const descripcion = filasD
+    ? `<table>${filasD}</table>${ds.frases.map((f) => `<blockquote>${esc(f)}</blockquote>`).join("")}`
+    : `<p class="ley">La introducción del libro sobre este ingrediente no describe su sabor con estos conceptos. Puedes leerla completa más abajo.</p>`;
+  const resumen = Object.entries(grupos).map(([g, l]) => `<tr><td class="lab">${esc(g)} (${l.length})</td><td>${
+    l.map((m) => `<a href="#" class="par ${m.m !== -1 ? "con" : ""}" data-ir="${m.n}">${esc(m.p)}</a>`).join(" · ")}</td></tr>`).join("");
+  const card = (m) => {
+    const mot = motivo(m), tx = texto(m);
+    return `<div class="card ${!mot && soloMotivo ? "oculto" : ""}" id="m${m.n}" data-mot="${mot ? 1 : 0}">
+      <div class="pt">${esc(m.p)}</div>
+      <div class="meta">Familia en el libro: ${esc(m.f)} · ${esc(paginas(m))}${m.o === "propio" ? "" : ` · texto en «${esc(m.par)}»`}</div>
+      ${mot ? `<div class="mot">${esc(mot)}</div>` : `<div class="mot na">Motivo: No aplica</div>`}
+      ${tx ? `<details class="txt"${mot ? "" : " open"}><summary>Texto del libro (${esc(paginas(m))})</summary><div>${esc(tx)}</div></details>` : ""}
+      ${m.al.map((a) => `<div class="alerta">⚠ ${esc(a)}</div>`).join("")}</div>`;
+  };
+  vista.innerHTML = `<button class="volver" id="volver">← Volver</button>
+    ${interpretadoDe ? `<p class="sub">Mostrando «${esc(ing)}» para la búsqueda «${esc(interpretadoDe)}».</p>` : ""}
+    <h1>${esc(ing)}</h1>
+    <p class="sub">${esc(d.familia_libro)} (familia en el libro) · ${d.mar.length} maridajes · ${conMotivo} con motivo · p. ${esc(d.pagina)}</p>
+    <div class="caja"><div class="tit">Descripción según el libro (introducción, p. ${esc(d.pagina)})</div>${descripcion}
+      <p class="ley">Solo se muestra lo que dice el libro; si un sabor no aparece, es porque la introducción no lo menciona.</p></div>
+    <div class="caja resumen"><div class="tit">Resumen · toca uno para ver su texto</div><table>${resumen}</table>
+      <p class="ley">* <b style="color:var(--amarillo)">En amarillo</b>: con fundamento en el libro (explica por qué combinan).<br>
+      * En beige: el libro recomienda la combinación, pero no explica por qué.<br>
+      * Marcado automático: puede equivocarse. El texto del libro de cada maridaje está más abajo.</p></div>
+    ${bloqueAlternativas(ing)}
+    <h3>Detalle</h3>
+    <label class="interruptor"><input type="checkbox" id="solo" ${soloMotivo ? "checked" : ""}> Mostrar solo maridajes con motivo explicado</label>
+    ${Object.entries(grupos).map(([g, l]) => `<details class="grupo" data-g="${esc(g)}"><summary>${esc(g)} (${l.length})</summary>
+      <div class="cuerpo">${l.map(card).join("")}</div></details>`).join("")}
+    ${d.intro ? `<details class="grupo inicio"><summary>Introducción del libro (p. ${esc(d.pagina)})</summary><div class="cuerpo"><p>${esc(d.intro)}</p></div></details>` : ""}`;
+  enlazar();
+  vista.querySelectorAll("[data-ir]").forEach((a) => a.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    const c = document.getElementById("m" + a.dataset.ir);
+    c.classList.remove("oculto");
+    c.closest("details").open = true;
+    c.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  document.getElementById("solo").addEventListener("change", (ev) => {
+    soloMotivo = ev.target.checked;
+    vista.querySelectorAll(".card[data-mot='0']").forEach((c) => c.classList.toggle("oculto", soloMotivo));
+  });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Eventos ---------- */
+buscar.addEventListener("input", () => { if (location.hash) history.replaceState(null, "", location.pathname); pInicio(buscar.value); });
+buscar.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && buscar.value.trim()) { buscar.blur(); irA("q/" + encodeURIComponent(buscar.value.trim())); } });
+window.addEventListener("hashchange", () => (D ? ruta() : null));
+document.getElementById("inicio").addEventListener("click", (ev) => { ev.preventDefault(); buscar.value = ""; irA(""); if (D) pInicio(""); });
+document.getElementById("ajustes").addEventListener("click", async () => {
+  const p = D ? pendientes() : [];
+  const txt = (p.length ? `Búsquedas sin alternativas todavía:\n• ${p.join("\n• ")}\n\n` : "") +
+    "¿Cargar otro archivo de datos? (el actual se reemplaza)";
+  if (confirm(txt)) { await bdBorrar(); D = null; pantallaCarga(); }
+});
+
+bdLeer().then((datos) => { if (datos && datos.ingredientes) { preparar(datos); arrancar(); } else pantallaCarga(); })
+  .catch(() => pantallaCarga("Este navegador no permite guardar datos. Prueba con Chrome."));
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
