@@ -119,6 +119,10 @@
   </div>
 </header>
 <main id="vista"></main>
+<footer style="max-width:760px;margin:0 auto;padding:0 16px 40px">
+  <a class="boton" href="https://www.saveur.com/category/recipes-by-ingredient" target="_blank" rel="noopener">Recetas por ingrediente (Saveur)</a>
+  <p class="ley">Web externa en inglés, <b>no es del libro</b>.</p>
+</footer>
 
 <script>
 "use strict";
@@ -226,7 +230,7 @@ function apariciones(consulta, limite = 40) {
 }
 
 const RE_ALCANCE = /cap[ií]tulo|secci[oó]n|\babarca|\bincluye/i;
-const RE_OTRO = /\bhinojos?\s+ma\S{0,3}no\b/g;   // el hinojo marino es otra planta
+const RE_OTRO = /\bhinojos?\s+ma(?:ri|r|i| i| ri)?no\b/g;   // el hinojo marino es otra planta
 function patronTermino(consulta) {
   const alts = [...new Set([normalizar(consulta), clave(consulta)])].filter(Boolean);
   if (!alts.length || Math.max(...alts.map((a) => a.length)) < 3) return null;
@@ -357,21 +361,34 @@ function enlazar() {
   if (v) v.addEventListener("click", () => (history.length > 1 ? history.back() : irA("")));
 }
 const boton = (i) => `<button data-ing="${esc(i)}">${esc(i)}</button>`;
+// Hierbas: además de las 8 con capítulo, las que tienen capítulo en otro grupo y las que el libro solo nombra.
+const HIERBAS_CON_CAPITULO = ["Anís", "Semilla de cilantro"];
+const HIERBAS_SIN_CAPITULO = ["Hinojo", "Estragón", "Laurel", "Orégano", "Cebollino", "Perifollo", "Lavanda", "Borraja",
+  "Acedera", "Hierba limón", "Angélica"];
+const botonQ = (q) => `<button data-q="${esc(q)}">${esc(q)} *</button>`;
 
 function pInicio(q) {
   const k = clave(q);
   if (!k) {
     vista.innerHTML = `<p class="sub">${Object.keys(D.ingredientes).length} ingredientes del libro. Escribe arriba o elige uno:</p>
-      ${Object.entries(D.grupos).map(([g, l]) => `<details class="grupo inicio"><summary>${esc(g)} (${l.length})</summary>
-        <div class="cuerpo"><div class="chips">${l.map(boton).join("")}</div></div></details>`).join("")}
+      ${Object.entries(D.grupos).map(([g, l]) => {
+        const extra = g === "Hierbas aromáticas";
+        const n = l.length + (extra ? HIERBAS_CON_CAPITULO.length + HIERBAS_SIN_CAPITULO.length : 0);
+        return `<details class="grupo inicio"><summary>${esc(g)} (${n})</summary>
+        <div class="cuerpo"><div class="chips">${l.map(boton).join("")}${extra ? HIERBAS_CON_CAPITULO.map(boton).join("") : ""}</div>
+        ${extra ? `<div class="chips">${HIERBAS_SIN_CAPITULO.map(botonQ).join("")}</div>
+          <p class="ley">* Sin capítulo propio: se muestran las frases del libro que nombran esa hierba.</p>` : ""}</div></details>`;
+      }).join("")}
       <p class="ley">Las categorías (tipo de producto) son una clasificación propia, no del libro.</p>`;
     return enlazar();
   }
   const pal = k.split(" ");
   const lista = Object.entries(CLAVES).filter(([c]) => pal.every((p) => c.split(" ").some((w) => w.startsWith(p)))).map(([, i]) => i)
     .sort((a, b) => a.localeCompare(b, "es"));
+  const hierbas = HIERBAS_SIN_CAPITULO.filter((h) => pal.every((p) => clave(h).split(" ").some((w) => w.startsWith(p))));
   vista.innerHTML = `
     ${lista.length ? `<ul class="lista">${lista.map((i) => `<li><button data-ing="${esc(i)}"><span>${esc(i)}</span><span class="cod">${esc(GRUPO_DE[i])}</span></button></li>`).join("")}</ul>` : ""}
+    ${hierbas.length ? `<ul class="lista">${hierbas.map((h) => `<li><button data-q="${esc(h)}"><span>${esc(h)}</span><span class="cod">hierba sin capítulo</span></button></li>`).join("")}</ul>` : ""}
     <p style="margin-top:14px"><button class="principal" data-q="${esc(q.trim())}">Ver qué dice el libro de «${esc(q.trim())}»</button></p>
     <p class="ley">Sirve también para productos sin capítulo propio (p. ej. hinojo, laurel).</p>`;
   enlazar();
@@ -404,8 +421,9 @@ function pMencionado(res) {
     ${citas ? `<div class="caja"><div class="tit">Qué dice el libro sobre «${esc(prod)}»</div>${citas}</div>` : ""}
     ${filas ? `<div class="caja resumen"><div class="tit">Resumen</div><table>${filas}</table>
       <p class="ley">* Cada combinación sale de un texto del libro que menciona «${esc(prod)}». Abajo están las frases exactas y las páginas.</p></div>` : ""}
+    ${res.sugerencias.length ? `<p class="ley">Otros ingredientes con capítulo propio y nombre parecido:</p><div class="chips">${res.sugerencias.map(boton).join("")}</div>` : ""}
     ${bloqueAlternativas(prod)}
-    ${Object.entries(res.grupos).map(([g, l]) => `<details class="grupo"><summary>${esc(g)} (${l.length})</summary><div class="cuerpo">
+    ${Object.entries(res.grupos).map(([g, l]) => `<details class="grupo" open><summary>${esc(g)} (${l.length})</summary><div class="cuerpo">
       ${l.map((x) => `<div class="card"><div class="pt">Con ${esc(x.con.join(" y "))}</div>
         <div class="meta">Texto del par «${esc(x.m.par)}» · ${esc(paginas(x.m))}</div>
         <div class="mot">${esc(x.fragmento)}</div>
